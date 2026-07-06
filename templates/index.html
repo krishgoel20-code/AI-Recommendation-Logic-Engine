@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Tech Stack Recommender</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: #0b132b; color: #ffffff; min-height: 100vh; padding: 40px 20px; display: flex; flex-direction: column; align-items: center; }
+        
+        .container { max-width: 900px; width: 100%; display: flex; flex-direction: column; gap: 30px; }
+        
+        .main-header { text-align: center; margin-bottom: 10px; }
+        .main-header h1 { font-size: 42px; font-weight: 700; color: #ffffff; display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 10px; }
+        .main-header p { font-size: 16px; color: #6c7a9c; letter-spacing: 0.5px; }
+
+        .card-panel { background: #1c2541; border-radius: 16px; border: 1px solid #2a3454; padding: 35px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .card-title { font-size: 26px; font-weight: 600; color: #ffffff; margin-bottom: 15px; }
+        .welcome-text { color: #cbd5e1; font-size: 15px; line-height: 1.6; }
+        
+        .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 25px 0; }
+        .control-group { display: flex; flex-direction: column; gap: 10px; }
+        .control-group label { font-size: 14px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; }
+        
+        .select-input { background: #2a3454; color: #ffffff; border: 1px solid #485b84; padding: 12px; border-radius: 8px; font-size: 15px; outline: none; cursor: pointer; width: 100%; }
+        .select-input:focus { border-color: #00b4db; }
+
+        .btn-recommend { background: linear-gradient(135deg, #00b4db, #0083b0); color: #ffffff; border: none; padding: 15px 30px; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; width: 100%; box-shadow: 0 4px 15px rgba(0, 180, 219, 0.3); transition: transform 0.2s; }
+        .btn-recommend:hover { transform: translateY(-2px); opacity: 0.95; }
+        
+        /* Podium Visualization Columns */
+        .podium-section { display: none; margin-top: 20px; animation: fadeIn 0.4s ease-out; }
+        .podium-container { display: flex; align-items: flex-end; justify-content: center; gap: 15px; height: 260px; margin-top: 30px; padding-bottom: 10px; }
+        
+        .podium-block { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; text-align: center; border-radius: 8px 8px 4px 4px; padding: 15px 10px; position: relative; transition: all 0.3s; min-width: 180px; }
+        .podium-block:hover { transform: translateY(-5px); }
+        .podium-role { font-weight: 700; font-size: 16px; margin-bottom: 5px; color: #ffffff; }
+        .podium-score { font-size: 14px; font-weight: 600; }
+        
+        .rank-1 { height: 100%; background: linear-gradient(to top, #1e3a8a, #3b82f6); border: 1px solid #60a5fa; order: 2; }
+        .rank-1 .podium-score { color: #00ffcc; }
+        .rank-2 { height: 75%; background: linear-gradient(to top, #111827, #4b5563); border: 1px solid #9ca3af; order: 1; }
+        .rank-2 .podium-score { color: #ffbc00; }
+        .rank-3 { height: 55%; background: linear-gradient(to top, #311042, #7c3aed); border: 1px solid #a78bfa; order: 3; }
+        .rank-3 .podium-score { color: #f472b6; }
+
+        .loader { display: none; text-align: center; font-size: 16px; color: #00b4db; font-weight: 600; margin-top: 20px; }
+
+        .footer-banner { text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid #1c2541; width: 100%; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+        .footer-dev { font-size: 16px; color: #94a3b8; font-weight: 500; }
+        .footer-email { font-size: 14px; color: #00b4db; text-decoration: none; }
+        .footer-email:hover { text-decoration: underline; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @media (max-width: 768px) { .form-grid { grid-template-columns: 1fr; } .podium-container { flex-direction: column; height: auto; align-items: center; } .podium-block { width: 100%; height: auto !important; order: unset !important; } }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header class="main-header">
+            <h1>🌸 AI Tech Stack Recommender</h1>
+            <p>Content-Based Pattern Alignment Engine</p>
+        </header>
+
+        <!-- Onboarding Ingestion Banner -->
+        <section class="card-panel">
+            <div class="card-title">🚀 Skill Alignment Matrix</div>
+            <p class="welcome-text">Select your core technical specialties below. Our C++ similarity engine calculates angles against job metrics to rank your optimal track.</p>
+            
+            <div class="form-grid">
+                <div class="control-group">
+                    <label>Primary Skill</label>
+                    <select id="skill1" class="select-input">
+                        <option value="python">Python</option>
+                        <option value="sql">SQL</option>
+                        <option value="ml">Machine Learning</option>
+                        <option value="java">Java</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>Secondary Skill</label>
+                    <select id="skill2" class="select-input">
+                        <option value="aws">AWS Cloud</option>
+                        <option value="docker">Docker/K8s</option>
+                        <option value="analysis">Data Analysis</option>
+                        <option value="apis">Web APIs</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>Target Tool</label>
+                    <select id="skill3" class="select-input">
+                        <option value="automation">Automation</option>
+                        <option value="cloud">Cloud Architecture</option>
+                        <option value="htmlcss">HTML / CSS</option>
+                        <option value="javascript">JavaScript</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="btn-recommend" onclick="getCareerPathRecommendations()">🚀 Generate Recommendations</button>
+            <div class="loader" id="loadingIndicator">Processing Similarity Alignment Metrics...</div>
+        </section>
+
+        <!-- Truncated Top-N Results Section Container -->
+        <section class="card-panel podium-section" id="resultsSection">
+            <div class="card-title" style="text-align: center;">🏆 Top 3 Matched Career Pathways</div>
+            <div class="podium-container">
+                
+                <div class="podium-block rank-2">
+                    <div class="podium-role" id="rank2Role">Rank 2</div>
+                    <div class="podium-score" id="rank2Score">0% Match</div>
+                </div>
+
+                <div class="podium-block rank-1">
+                    <div class="podium-role" id="rank1Role">Rank 1</div>
+                    <div class="podium-score" id="rank1Score">0% Match</div>
+                </div>
+
+                <div class="podium-block rank-3">
+                    <div class="podium-role" id="rank3Role">Rank 3</div>
+                    <div class="podium-score" id="rank3Score">0% Match</div>
+                </div>
+
+            </div>
+        </section>
+
+        <footer class="footer-banner">
+            <div class="footer-dev">🚀 Developed by Krish Goel</div>
+            <a href="mailto:krishgoel199@gmail.com" class="footer-email">krishgoel199@gmail.com</a>
+        </footer>
+    </div>
+
+    <script>
+        function getCareerPathRecommendations() {
+            const s1 = document.getElementById("skill1").value;
+            const s2 = document.getElementById("skill2").value;
+            const s3 = document.getElementById("skill3").value;
+
+            const loader = document.getElementById("loadingIndicator");
+            const resultsSection = document.getElementById("resultsSection");
+
+            loader.style.display = "block";
+            resultsSection.style.display = "none";
+
+            // Trigger background fetch matching our strict C++ route path parameter rules
+            fetch(`/recommend?skill1=${s1}&skill2=${s2}&skill3=${s3}`)
+                .then(response => response.text())
+                .then(dataText => {
+                    loader.style.display = "none";
+                    
+                    // Error boundary check preventing parsing issues
+                    if(dataText.startsWith("Error") || !dataText.includes(":")) {
+                        alert("Engine error matching target dimensions.");
+                        return;
+                    }
+
+                    // Parse comma-separated payload format (e.g., "Role1:95%,Role2:89%,Role3:77%")
+                    const recommendationItems = dataText.split(",");
+                    
+                    const rank1Data = recommendationItems[0].split(":");
+                    const rank2Data = recommendationItems[1].split(":");
+                    const rank3Data = recommendationItems[2].split(":");
+
+                    // Ingest items directly onto our stylized podium blocks
+                    document.getElementById("rank1Role").innerText = rank1Data[0];
+                    document.getElementById("rank1Score").innerText = rank1Data[1] + " Match";
+
+                    document.getElementById("rank2Role").innerText = rank2Data[0];
+                    document.getElementById("rank2Score").innerText = rank2Data[1] + " Match";
+
+                    document.getElementById("rank3Role").innerText = rank3Data[0];
+                    document.getElementById("rank3Score").innerText = rank3Data[1] + " Match";
+
+                    resultsSection.style.display = "block";
+                })
+                .catch(error => {
+                    loader.style.display = "none";
+                    alert("Unable to contact backend calculation instance.");
+                });
+        }
+    </script>
+</body>
+</html>
